@@ -1,8 +1,6 @@
 /*!
  * Notice for reused portions of the Zoey services and web app
  *
- * MIT License
- *
  * Copyright (c) 2026 Suksham Sharma
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
