@@ -1,0 +1,407 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   Zoey design tokens. Source of truth: DESIGN.md at repo root.
+
+   The default Tailwind palette is deleted on purpose. If
+   `bg-slate-800` or `text-indigo-500` still resolved, someone
+   would eventually reach for one and the product would drift
+   toward the generic mean. They are now build errors.
+   ───────────────────────────────────────────────────────────── */
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+
+  /* Neutrals — warm-biased. A pure grey reads as unconsidered. */
+  --color-paper: #f8f6f1;
+  --color-rail: #f3f0e9;
+  --color-card: #efece4;
+  --color-sunk: #e5e1d6;
+  --color-white: #ffffff;
+
+  /* Contrast on paper. ink-4 is NOT a text colour — see DESIGN.md §3. */
+  --color-ink-1: #23211d; /* 15.66:1 */
+  --color-ink-2: #5c574f; /*  6.98:1 */
+  --color-ink-3: #6c675f; /*  5.44:1 */
+  --color-ink-4: #ada79b; /*  2.33:1 — disabled, rules, decorative marks only */
+
+  --color-rule: #dfdace;
+  --color-rule-lo: #e8e4da;
+
+  /* Input borders only — 3.30:1, the 1.4.11 floor. Dividers keep `rule`. */
+  --color-field: #8e8b85;
+
+  /* Accent — Forest. Deep and desaturated so it sits beside warm
+     neutrals without shouting. Means: interactive, current, or
+     evidence. Never decorative. */
+  --color-accent: #2f4a21;
+  --color-accent-hi: #3d6029;
+  --color-accent-tint: #e9ede2;
+  --color-accent-line: #cbd6bd;
+  --color-accent-ink: #fbfdf7;
+
+  /* Semantic — separate from the accent, never used as one. */
+  --color-live: #a33b28;
+  --color-live-tint: #f7e9e5;
+  --color-warn: #8a6520;
+  --color-warn-tint: #f7efdf;
+  --color-good: #2f5d3a;
+  --color-good-tint: #e6efe7;
+
+  /* Type. Serif is for speech, sans is for interface. */
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Radii vary by element on purpose. Uniform radius is a tell. */
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  /* Elevation. Warm-tinted, never neutral black. */
+  --shadow-e1: 0 1px 2px rgb(35 33 29 / 0.04), 0 2px 6px -3px rgb(35 33 29 / 0.06);
+  --shadow-e2: 0 1px 2px rgb(35 33 29 / 0.05), 0 8px 20px -10px rgb(35 33 29 / 0.12);
+  --shadow-e3: 0 2px 8px rgb(35 33 29 / 0.06), 0 28px 56px -28px rgb(35 33 29 / 0.26);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink-1);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--color-accent-tint);
+  color: var(--color-ink-1);
+}
+
+/* Mouse users never see rings; keyboard users always do. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Text controls opt out: the field wrapper owns the focus treatment, and a
+   rectangular outline drawn inside a rounded container looks like a bug.
+   This rule lives outside Tailwind's layers, same as the one above, so it
+   actually wins — a `focus:outline-none` utility on the input does not. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+/* Chrome ignores background-color on autofill; the inset shadow is the only
+   thing that covers it. Two rules, not one list — an unknown selector would
+   void the whole list. */
+input:autofill {
+  -webkit-text-fill-color: var(--color-ink-1);
+  box-shadow: inset 0 0 0 100px var(--color-paper);
+  caret-color: var(--color-ink-1);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-ink-1);
+  -webkit-box-shadow: inset 0 0 0 100px var(--color-paper);
+  caret-color: var(--color-ink-1);
+}
+
+/* Reading measure. A wider column grows the gutter, not the line. */
+.measure {
+  max-width: 700px;
+}
+
+/* Scrollbars.
+   The default is a cool grey slab on a warm ground, and it sits down the edge
+   of every region we spent the palette on — the one piece of chrome that never
+   got looked at. It takes the rule colour, rides on nothing, and thins to a
+   hairline until pointed at, so a long transcript reads as paper with an edge
+   rather than a pane in a frame.
+
+   Firefox gets the two properties it supports; WebKit gets the rest. The thumb
+   is drawn with background-clip so the transparent border reads as inset
+   padding, which is what keeps it off the text. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rule) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-rule);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-ink-4);
+}
+
+/* Where the two meet, neither wins by default. */
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 520ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Palette entrance. Never scale(0) — DESIGN.md §6. */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.97);
+  }
+  to {
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reveal {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 440ms var(--ease-out),
+      transform 440ms var(--ease-out);
+  }
+
+  .reveal.in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-rise {
+    animation: rise 640ms var(--ease-out) both;
+  }
+
+  .pill-in {
+    animation: pop-in 220ms var(--ease-out) both;
+  }
+}
+
+.ribbons {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ribbons svg {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(116vw, 1400px);
+  height: auto;
+  transform: translateX(-50%);
+  overflow: visible;
+}
+
+.ribbons text {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  letter-spacing: -0.005em;
+}
+
+.ribbons .who {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.42em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ribbons .at {
+  font-family: var(--font-mono);
+  font-size: 0.42em;
+  letter-spacing: 0.02em;
+}
+
+.ribbon-back .at {
+  fill: var(--color-ink-3);
+}
+
+.ribbon-front .at,
+.ribbon-end .at {
+  fill: rgb(251 253 247 / 0.6);
+}
+
+.ribbon-back .band {
+  fill: none;
+  stroke: var(--color-card);
+  stroke-width: 32;
+  stroke-linecap: round;
+}
+
+.ribbon-back .edge {
+  fill: none;
+  stroke: var(--color-rule);
+  stroke-width: 1;
+}
+
+.ribbon-back text {
+  font-size: 16.5px;
+  fill: var(--color-ink-3);
+}
+
+.ribbon-front .band {
+  fill: none;
+  stroke: url(#ribbon-shade);
+  stroke-width: 42;
+  stroke-linecap: round;
+  filter: url(#ribbon-lift);
+}
+
+.ribbon-front .edge {
+  fill: none;
+  stroke: rgb(251 253 247 / 0.22);
+  stroke-width: 1;
+  transform: translateY(-20px);
+}
+
+.ribbon-front .edge-lo {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.18);
+  stroke-width: 1;
+  transform: translateY(20px);
+}
+
+.ribbon-front text {
+  font-size: 20px;
+  fill: var(--color-accent-ink);
+}
+
+.ribbon-front .who {
+  fill: rgb(251 253 247 / 0.72);
+}
+
+.ribbon-front .hit {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.ribbon-end .band {
+  fill: none;
+  stroke: url(#ribbon-end-shade);
+  stroke-width: 42;
+  stroke-linecap: round;
+}
+
+.ribbon-end text {
+  font-size: 20px;
+  fill: var(--color-accent-ink);
+}
+
+.ribbon-end .who {
+  fill: rgb(251 253 247 / 0.72);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ribbons {
+    animation: drift 9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+.stream .w {
+  opacity: 0;
+}
+
+.stream.on .w {
+  opacity: 1;
+  transition: opacity 240ms var(--ease-out);
+  transition-delay: calc(var(--i) * 45ms);
+}
+
+.unfold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition:
+    grid-template-rows 420ms var(--ease-out),
+    margin-top 420ms var(--ease-out);
+}
+
+.unfold.on {
+  grid-template-rows: 1fr;
+}
+
+.unfold > * {
+  overflow: hidden;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
