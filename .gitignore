@@ -1,0 +1,33 @@
+# Local notes and tooling
+*.[mM][dD]
+*.mdx
+*.mdc
+!/README.md
+docs/
+.codex/
+.claude/
+.cursor/
+.agents/
+.gstack/
+.context/
+.idea/
+.vscode/
+.DS_Store
+
+# Local configuration and meeting data
+.env
+.env.*
+!.env.example
+.auth/
+*.pem
+recordings/
+screenshots/
+docker-compose.override.yml
+
+# Generated files
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+*.log
