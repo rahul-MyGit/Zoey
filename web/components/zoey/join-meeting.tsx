@@ -8,7 +8,7 @@ import { Field } from "@/components/ui/field";
 import { AllowanceReached, useAllowance } from "@/components/zoey/allowance";
 import { ApiError, type ReplyMode } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { useBotStatus, useJoinMeet } from "@/lib/queries";
+import { useBotStatus, useJoinMeet, useSession } from "@/lib/queries";
 
 const REPLY_OPTIONS: { value: ReplyMode; label: string }[] = [
   { value: "off", label: "Stay quiet" },
@@ -29,6 +29,7 @@ export function JoinMeetingDialog({
   const [err, setErr] = React.useState("");
   const [jobId, setJobId] = React.useState<string | null>(null);
   const [reached, setReached] = React.useState(false);
+  const { data: session } = useSession();
   const join = useJoinMeet();
   const status = useBotStatus(jobId ?? "", Boolean(jobId));
   const allowance = useAllowance();
@@ -65,6 +66,14 @@ export function JoinMeetingDialog({
       }
       setErr(ex instanceof Error ? ex.message : String(ex));
     }
+  }
+
+  if (!session?.manualJoinEnabled) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange} title="Recording is off">
+        <p className="text-ink-2">This workspace is set up for dashboard testing. No bot will join a call.</p>
+      </Dialog>
+    );
   }
 
   const last = status.data?.timeline?.at(-1);

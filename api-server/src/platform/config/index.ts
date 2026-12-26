@@ -5,6 +5,7 @@ dotenv.config();
 dotenv.config({ path: path.resolve(process.cwd(), "..", ".env") });
 
 const systemConfig = {
+  MANUAL_JOIN_ENABLED: process.env.MANUAL_JOIN_ENABLED === "true",
   PORT: Number(process.env.PORT) || 3000,
   REDIS_URL: process.env.REDIS_URL || "redis://localhost:6379",
   DATABASE_URL:

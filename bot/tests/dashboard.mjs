@@ -19,6 +19,9 @@ try {
     await page.locator('input[type="password"]').fill(password);
     await page.locator('button[type="submit"]').click();
     await page.getByRole("heading", { name: "Welcome, Sam." }).waitFor({ timeout: 15000 });
+    await page.getByRole("heading", { name: "No meetings yet" }).waitFor();
+    const disabled = await context.request.post("/api/v1/join-meet", { data: {} });
+    assert.equal(disabled.status(), 403);
     const response = await context.request.get("/api/v1/meetings");
     assert.equal(response.status(), 200);
     assert.deepEqual((await response.json()).meetings, []);

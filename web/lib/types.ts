@@ -13,6 +13,7 @@ export interface MeetingUsage {
 }
 
 export interface Session {
+  manualJoinEnabled: boolean;
   user: User;
   usage: MeetingUsage;
 }

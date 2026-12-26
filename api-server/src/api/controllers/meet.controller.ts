@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
-import { BadRequestError, UnauthorizedError } from "../../platform/utils/AppError";
+import systemConfig from "../../platform/config";
+import { BadRequestError, ForbiddenError, UnauthorizedError } from "../../platform/utils/AppError";
 import { asyncHandler } from "../../platform/utils/asyncHandler";
 import { meetQueue, REPLY_MODES } from "../../platform/queues";
 import { knownNames } from "../../domain/meetings/vocabulary";
@@ -8,6 +9,10 @@ import { assertMeetingQuota } from "../../domain/auth/quota";
 export const joinMeet = asyncHandler(async (req: Request, res: Response) => {
   const ownerId = req.userId;
   if (!ownerId) throw new UnauthorizedError();
+
+  if (!systemConfig.MANUAL_JOIN_ENABLED) {
+    throw new ForbiddenError("Manual recording is disabled on this instance.");
+  }
 
   const { url, botName, maxDurationMinutes, title, replies = "off", liveNotes } = req.body;
   if (!url) throw new BadRequestError("Meeting URL is required");

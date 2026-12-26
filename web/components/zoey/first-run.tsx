@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 import type { CalendarConnection } from "@/lib/types";
 
 export function FirstRun({
+  manualJoinEnabled,
   name,
   calendar,
   onJoin,
   live,
 }: {
+  manualJoinEnabled?: boolean;
   name?: string;
   calendar: CalendarConnection | null | undefined;
   onJoin: () => void;
@@ -31,26 +33,37 @@ export function FirstRun({
           owes what, and the moment anyone said it.
         </p>
 
-        <CalendarBanner calendar={calendar} />
-
-        <div className="mt-8 flex items-center justify-between gap-6 border-y border-rule-lo py-5">
-          <div>
-            <p className="text-[16.5px] font-medium">
-              Or join a call that&rsquo;s happening now
-            </p>
-            <p className="mt-1 text-[15px] leading-relaxed text-ink-2">
-              Paste a Meet link. Zoey knocks, gets let in, and starts listening.
+        {!manualJoinEnabled ? (
+          <div className="mt-9 rounded-[18px] bg-accent-tint px-8 py-7">
+            <h2 className="font-serif text-[26px]">No meetings yet</h2>
+            <p className="mt-2 text-ink-2">
+              Recording is off in this workspace. Once enabled, your calls and transcripts will appear here.
             </p>
           </div>
-          <Button variant="secondary" size="md" className="shrink-0" onClick={onJoin}>
-            Join a meeting
-          </Button>
-        </div>
+        ) : (
+          <>
+            <CalendarBanner calendar={calendar} />
 
-        <p className="mt-7 text-[13px] leading-relaxed text-ink-3">
-          {allowance && `Your first ${allowance.limit} meetings are free. `}
-          Zoey joins as a visible participant; everyone in the call can see it.
-        </p>
+            <div className="mt-8 flex items-center justify-between gap-6 border-y border-rule-lo py-5">
+              <div>
+                <p className="text-[16.5px] font-medium">
+                  Or join a call that&rsquo;s happening now
+                </p>
+                <p className="mt-1 text-[15px] leading-relaxed text-ink-2">
+                  Paste a Meet link. Zoey knocks, gets let in, and starts listening.
+                </p>
+              </div>
+              <Button variant="secondary" size="md" className="shrink-0" onClick={onJoin}>
+                Join a meeting
+              </Button>
+            </div>
+
+            <p className="mt-7 text-[13px] leading-relaxed text-ink-3">
+              {allowance && `Your first ${allowance.limit} meetings are free. `}
+              Zoey joins as a visible participant; everyone in the call can see it.
+            </p>
+          </>
+        )}
       </div>
     </div>
   );

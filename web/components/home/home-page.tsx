@@ -92,6 +92,7 @@ export function HomePage() {
     >
       {firstRun ? (
         <FirstRun
+          manualJoinEnabled={session?.manualJoinEnabled}
           name={firstName}
           calendar={calendar.data?.calendar}
           onJoin={() => setJoinOpen(true)}

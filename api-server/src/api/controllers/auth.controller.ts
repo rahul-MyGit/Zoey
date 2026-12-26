@@ -43,7 +43,7 @@ function setAuthCookie(res: Response, token: string): void {
 }
 
 async function sessionPayload(user: SessionUser) {
-  return { user, usage: await meetingUsage(user.id) };
+  return { user, usage: await meetingUsage(user.id), manualJoinEnabled: systemConfig.MANUAL_JOIN_ENABLED };
 }
 
 async function issueSession(res: Response, user: SessionUser) {

@@ -184,7 +184,7 @@ function Footer() {
     <footer className="mt-2">
       <div className={cn(CONTAINER, "flex flex-col gap-4 py-8 text-[13px] text-ink-3 sm:flex-row sm:items-center sm:justify-between")}>
         <Wordmark className="text-[18px] text-ink-1" />
-        <p>Works with Google Meet today. Zoom and Teams are next.</p>
+        <p>Google Meet · Local preview</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href="/privacy" className="transition-colors hover:text-ink-1">
             Privacy
