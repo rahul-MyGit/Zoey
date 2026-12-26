@@ -1,0 +1,163 @@
+name: zoey
+# Secrets come from the service's own .env plus the repo-root .env (R2 + Deepgram
+# live there). `environment:` below is only for values that MUST differ inside the
+# compose network — it overrides whatever env_file supplied.
+
+x-network-env: &network-env
+  REDIS_URL: redis://redis:6379
+  DATABASE_URL: postgresql://postgres:postgres@postgres:5432/meetbot
+  # Read when R2 is unset. api-server, media-worker and the bot must agree on
+  # this or they read and write artifacts in different places.
+  RECORDINGS_DIR: /data/recordings
+
+x-api-env: &api-env
+  - path: ./.env
+    required: false
+  - path: ./api-server/.env
+    required: false
+
+x-media-env: &media-env
+  - path: ./.env
+    required: false
+  - path: ./media-worker/.env
+    required: false
+
+x-recordings: &recordings
+  - ${PWD}/recordings:/data/recordings
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:56379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - redis-data:/data
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "127.0.0.1:55432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: meetbot
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d meetbot"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api-server:
+    profiles: ["api"]
+    build: ./api-server
+    ports:
+      - "127.0.0.1:3001:3000"
+    env_file: *api-env
+    environment:
+      <<: *network-env
+      PORT: 3000
+    volumes: *recordings
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  # Ingest and action proposals share the API image.
+  worker-memory:
+    profiles: ["ai"]
+    build: ./api-server
+    command: ["node", "dist/workers/memory.worker.js"]
+    env_file: *api-env
+    environment: *network-env
+    volumes: *recordings
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  worker-agent:
+    profiles: ["ai"]
+    build: ./api-server
+    command: ["node", "dist/workers/agent.worker.js"]
+    env_file: *api-env
+    environment: *network-env
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  worker-calendar:
+    profiles: ["calendar"]
+    build: ./api-server
+    command: ["node", "dist/workers/calendar.worker.js"]
+    env_file: *api-env
+    environment: *network-env
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  media-transcode:
+    profiles: ["capture"]
+    build: ./media-worker
+    command: ["node", "dist/transcode/worker.js"]
+    env_file: *media-env
+    environment: *network-env
+    volumes: *recordings
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  media-diarize:
+    profiles: ["capture"]
+    build: ./media-worker
+    command: ["node", "dist/diarize/worker.js"]
+    env_file: *media-env
+    environment: *network-env
+    volumes: *recordings
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  orchestrator:
+    profiles: ["capture"]
+    build: ./orchestrator
+    env_file:
+      - path: ./.env
+        required: false
+      - path: ./orchestrator/.env
+        required: false
+    environment:
+      REDIS_URL: redis://redis:6379
+      BOT_IMAGE: meet-bot:latest
+      MAX_CONCURRENT_BOTS: 10
+      SCREENSHOTS_HOST_PATH: ${PWD}/screenshots
+      # Host paths the orchestrator binds into each spawned bot container.
+      # AUTH_STATE: signed-in Google session (anonymous joins get blocked).
+      # RECORDINGS: persist artifacts past the ephemeral container when R2 is unset.
+      AUTH_STATE_HOST_PATH: ${PWD}/bot/.auth
+      RECORDINGS_HOST_PATH: ${PWD}/recordings
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  redis-data:
+  pgdata:
