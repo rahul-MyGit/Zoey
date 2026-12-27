@@ -1,0 +1,8 @@
+{
+    "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+    "formatter": { "indentStyle": "space", "indentWidth": 4, "lineWidth": 100 },
+    "javascript": {
+        "formatter": { "quoteStyle": "double", "semicolons": "always", "trailingCommas": "none" }
+    },
+    "linter": { "enabled": true }
+}

@@ -8,5 +8,11 @@
     "devDependencies": {
         "@types/bun": "1.5.0",
         "typescript": "7.1.2"
+    },
+    "scripts": {
+        "build": "bun build src/index.ts --target=bun --packages=external --outdir=dist",
+        "lint": "biome check src",
+        "typecheck": "tsc --noEmit",
+        "test": "bun test"
     }
 }
