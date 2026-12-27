@@ -1,0 +1,22 @@
+{
+    "name": "zoey",
+    "private": true,
+    "packageManager": "bun@1.5.0",
+    "workspaces": [
+        "apps/*",
+        "packages/*"
+    ],
+    "devDependencies": {
+        "@biomejs/biome": "2.6.12",
+        "turbo": "2.11.17"
+    },
+    "scripts": {
+        "build": "turbo run build",
+        "lint": "turbo run lint",
+        "typecheck": "turbo run typecheck",
+        "test": "turbo run test",
+        "format": "biome format --write .",
+        "browser:install": "bun run --cwd apps/bot browser:install",
+        "browser:check": "bun run --cwd apps/bot browser:check"
+    }
+}

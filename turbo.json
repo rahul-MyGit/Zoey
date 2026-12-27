@@ -1,0 +1,9 @@
+{
+    "globalDependencies": ["biome.json", "tsconfig.json", ".bun-version"],
+    "tasks": {
+        "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+        "lint": {},
+        "typecheck": { "dependsOn": ["^typecheck"] },
+        "test": {}
+    }
+}
