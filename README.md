@@ -2,8 +2,6 @@
 
 Zoey is a Google Meet assistant for recording calls, following a timestamped transcript and finding decisions after a meeting.
 
-**Phase 1 · Local preview** — Create an account with email and password, sign in and explore the empty meeting dashboard. Recording, transcription and AI workers stay off by default. The local preview needs no Google account or paid API keys.
-
 ## Run locally
 
 Use Node.js 22 with Corepack, pnpm 10.17.0 and Docker Compose v2.24 or newer. Start Docker first. The commands below use a macOS or Linux shell from the repository root.
