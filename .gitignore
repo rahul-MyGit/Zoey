@@ -1,0 +1,41 @@
+# Dependencies and build output
+node_modules/
+dist/
+out/
+build/
+.next/
+next-env.d.ts
+.turbo/
+.cache/
+.eslintcache
+*.tsbuildinfo
+*.tgz
+
+# Test results and logs
+coverage/
+*.lcov
+playwright-report/
+test-results/
+logs/
+*.log
+
+# Local configuration and recording data
+.env
+.env.*
+!.env.example
+.auth/
+recordings/
+screenshots/
+
+# Local notes and development tools
+docs/
+*.[mM][dD]
+*.mdx
+*.mdc
+!/README.md
+.cursor/
+.claude/
+.agents/
+.vscode/
+.idea/
+.DS_Store
