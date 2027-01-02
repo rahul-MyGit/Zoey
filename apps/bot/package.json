@@ -12,12 +12,13 @@
     },
     "scripts": {
         "build": "bun build src/index.ts src/session.ts --target=bun --packages=external --outdir=dist",
-        "lint": "biome check src",
+        "lint": "biome check src tests",
         "typecheck": "tsc --noEmit",
-        "test": "bun test",
+        "test": "bun test ./src",
         "browser:install": "playwright install chromium --no-shell",
         "browser:check": "bun src/index.ts",
         "session:login": "bun src/session.ts login",
-        "session:check": "bun src/session.ts check"
+        "session:check": "bun src/session.ts check",
+        "test:meet": "bun test ./tests"
     }
 }
