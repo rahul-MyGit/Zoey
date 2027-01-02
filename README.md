@@ -1,10 +1,37 @@
 # Zoey
 
-Zoey can request entry to a Google Meet using a verified Google account. It checks that the microphone and camera are off before joining. Recording is not enabled.
+Zoey joins Google Meet as a visible participant using a dedicated Google account. Paste a meeting link into the terminal and Zoey checks that its microphone and camera are off before requesting entry.
+
+**Today, Zoey can join a call on macOS.** Recording, playback, transcription and search are still planned. The local CLI needs no dashboard, database or cloud services.
+
+[Architecture](#architecture) · [Browser check](#run-the-browser-check) · [Sign in](#set-up-the-recorder-account) · [Join a meeting](#join-a-google-meet) · [Development](#development)
+
+## Architecture
+
+The planned hosted version will upload short chunks while the meeting is in progress. If a worker stops, Zoey can recover the chunks already saved.
+
+![Planned Zoey architecture from a Meet request through recording, persistent staging, S3 upload, finalization and private playback](assets/zoey-architecture.png)
+
+### From meeting link to playback
+
+1. **Request entry.** The React dashboard sends a Meet link to the Express API. The API saves the run and its owner in PostgreSQL through Prisma, then queues the run ID through BullMQ on Redis.
+2. **Join muted.** The orchestrator reserves a bot account and launches an isolated Chrome instance. The recorder reports its call status and sends regular heartbeats.
+3. **Capture with consent.** After admission and operator confirmation of participant consent, the recorder writes the Meet tab and incoming audio to persistent storage in roughly 10-second WebM chunks. Each chunk carries a run ID, recording session ID and sequence number.
+4. **Upload during the call.** An upload worker copies each chunk to private S3 storage, verifies it and saves its key in PostgreSQL before removing the staged copy.
+5. **Prepare playback.** When the run ends, a finalization worker assembles the ordered chunks into a seekable WebM file, checks for gaps and verifies the result. The API checks ownership before streaming the requested video range to the dashboard.
+
+### What happens if a worker stops?
+
+| Failure | Planned recovery |
+| --- | --- |
+| Recorder disconnects | After missed heartbeats and lease expiry, the orchestrator can try to rejoin under a new recording session. Zoey flags any gap. Audio and video missed during reconnection cannot be recovered. |
+| Upload worker stops | A replacement retries pending chunks using the same object keys. It can finish the transfer without joining the meeting again. |
+| Recorder host fails | Uploaded chunks remain in S3. A replacement can recover pending chunks if the persistent volume survives and can be mounted again. |
+| Finalization fails | The worker retries from verified chunks. Zoey marks incomplete recordings as partial so viewers know when content is missing. |
 
 ## Run the browser check
 
-Use a macOS desktop session with Bun 1.5.0. Run these commands from the repository root.
+Use a macOS desktop session with Bun 1.5.0. Run these commands from the repository root. The browser check opens a local page in Chromium, verifies its title and closes the window. It requires no Google account or meeting link.
 
 ```sh
 bun install --frozen-lockfile
