@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "bun:test";
 import { type Browser, chromium, type Page } from "playwright";
+import { muteDevices, verifyMuted } from "../src/call/media";
 import { openPrejoin } from "../src/call/prejoin";
 
 const link = "https://meet.google.com/xyz-abcd-efg";
@@ -45,4 +46,36 @@ test("an unknown screen produces a fixed message without meeting details", async
     await expect(fixture("<p>Private meeting title</p>")).rejects.toThrow(
         /^Could not recognize the Meet pre-join screen\. Check the link and session\.$/
     );
+});
+
+const muted = `<button aria-label="Turn on microphone (⌘ + d)" data-is-muted="true"></button>
+    <button aria-label="Turn on camera"></button>`;
+const join = '<button onclick="this.remove()">Join now</button>';
+
+test("turns off both devices and leaves muted devices alone", async () => {
+    await fixture(`<button aria-label="Turn off microphone" onclick="this.ariaLabel='Turn on microphone'"></button>
+        <button aria-label="Turn off camera" onclick="this.ariaLabel='Turn on camera'"></button>${join}`);
+    await muteDevices(page);
+    await verifyMuted(page);
+    await fixture(muted + join);
+    await page.evaluate(() => document.addEventListener("click", () => document.body.remove()));
+    await muteDevices(page);
+    expect(await page.getByText("Join now").count()).toBe(1);
+});
+
+test("conflicting states and duplicate toggles stop entry", async () => {
+    await fixture(muted.replace("true", "false") + join);
+    await expect(muteDevices(page)).rejects.toThrow("microphone state");
+    await fixture(`${muted}<button aria-label="Turn off camera"></button>${join}`);
+    await expect(muteDevices(page)).rejects.toThrow("camera state");
+    expect(await page.getByText("Join now").count()).toBe(1);
+});
+
+test("a device that switches back on blocks the final check", async () => {
+    await fixture(muted + join);
+    await muteDevices(page);
+    await page
+        .getByLabel("Turn on camera")
+        .evaluate((el) => el.setAttribute("aria-label", "Turn off camera"));
+    await expect(verifyMuted(page)).rejects.toThrow("must both be off");
 });

@@ -28,9 +28,11 @@ export async function signIn(profile: string) {
     }
 }
 
-export async function openRecorder(profile: string) {
+export async function openRecorder(profile: string, mode: "account" | "meeting" = "account") {
     return chromium.launchPersistentContext(profile, {
         channel: "chrome",
+        // Meet sees simulated devices during pre-join, never the operator’s hardware.
+        args: mode === "meeting" ? ["--use-fake-device-for-media-stream"] : [],
         chromiumSandbox: true,
         // Reopen the dedicated profile with the same macOS credential store as native Chrome.
         ignoreDefaultArgs: ["--use-mock-keychain", "--password-store=basic"],
