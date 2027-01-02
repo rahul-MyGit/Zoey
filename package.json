@@ -19,6 +19,8 @@
         "browser:install": "bun run --cwd apps/bot browser:install",
         "browser:check": "bun run --cwd apps/bot browser:check",
         "session:login": "bun run --cwd apps/bot session:login",
-        "session:check": "bun run --cwd apps/bot session:check"
+        "session:check": "bun run --cwd apps/bot session:check",
+        "test:meet": "bun run --cwd apps/bot test:meet",
+        "meet:join": "bun run --cwd apps/bot meet:join"
     }
 }
