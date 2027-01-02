@@ -18,6 +18,7 @@
         "format": "biome format --write .",
         "browser:install": "bun run --cwd apps/bot browser:install",
         "browser:check": "bun run --cwd apps/bot browser:check",
-        "session:login": "bun run --cwd apps/bot session:login"
+        "session:login": "bun run --cwd apps/bot session:login",
+        "session:check": "bun run --cwd apps/bot session:check"
     }
 }

@@ -3,7 +3,8 @@
     "private": true,
     "type": "module",
     "dependencies": {
-        "playwright": "1.66.1"
+        "playwright": "1.66.1",
+        "zod": "4.6.7"
     },
     "devDependencies": {
         "@types/bun": "1.5.0",
@@ -16,6 +17,7 @@
         "test": "bun test",
         "browser:install": "playwright install chromium --no-shell",
         "browser:check": "bun src/index.ts",
-        "session:login": "bun src/session.ts login"
+        "session:login": "bun src/session.ts login",
+        "session:check": "bun src/session.ts check"
     }
 }

@@ -1,22 +1,8 @@
 import type { Page } from "playwright";
 
-export const accountOrigin = "https://myaccount.google.com";
-const loginUrl = new URL("https://accounts.google.com/ServiceLogin");
-loginUrl.searchParams.set("continue", accountOrigin);
-loginUrl.searchParams.set("hl", "en");
+const accountOrigin = "https://myaccount.google.com";
 
 export class SessionError extends Error {}
-
-export async function signIn(page: Page) {
-    await page.goto(loginUrl.href, { waitUntil: "domcontentloaded" });
-    console.log(
-        "Sign in with the dedicated recorder account in Chromium. Close the window to cancel."
-    );
-    await page.waitForURL((url) => url.origin === accountOrigin, {
-        waitUntil: "domcontentloaded",
-        timeout: 20 * 60_000
-    });
-}
 
 export type Identity = { name: string; email: string };
 
@@ -31,7 +17,7 @@ export function parseAccountLabel(label: string): Identity | undefined {
     if (name && email) return { name, email };
 }
 
-export async function readIdentity(page: Page) {
+async function readIdentity(page: Page) {
     const badge = page.locator('[aria-label^="Google Account:" i]:visible').first();
     const label = await badge.getAttribute("aria-label", { timeout: 12_000 }).catch(() => null);
     const identity = label && parseAccountLabel(label);
@@ -75,6 +61,18 @@ export async function confirmIdentity(page: Page, identity: Identity) {
     await confirmation.bringToFront();
     await confirmation.locator("body[data-choice]").waitFor({ timeout: 120_000 });
     if ((await confirmation.locator("body").getAttribute("data-choice")) !== "save") {
-        throw new SessionError("Cancelled. The saved session was left unchanged.");
+        throw new SessionError("Cancelled. No new recorder identity was approved.");
     }
+}
+
+export async function verifySession(page: Page, expected?: Identity) {
+    await page.goto(`${accountOrigin}/?hl=en`, { waitUntil: "domcontentloaded" });
+    if (new URL(page.url()).origin !== accountOrigin) {
+        throw new SessionError("Session expired. Run bun run session:login.");
+    }
+    const actual = await readIdentity(page);
+    if (expected && (actual.email !== expected.email || actual.name !== expected.name)) {
+        throw new SessionError("Recorder identity changed. Run bun run session:login.");
+    }
+    return actual;
 }
