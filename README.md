@@ -1,6 +1,6 @@
 # Zoey
 
-Zoey is a Google Meet recording bot in development. The current browser check opens a local test page in visible Chromium, verifies its title, then closes the browser. It requires no Google account, meeting link or recording permissions.
+Zoey can request entry to a Google Meet using a verified Google account. It checks that the microphone and camera are off before joining. Recording is not enabled.
 
 ## Run the browser check
 
@@ -29,6 +29,22 @@ Chrome keeps its own sign-in data in `apps/bot/.auth/profile/`. Zoey saves only 
 
 If the saved identity is missing, expired or different, run `bun run session:login` again. The check expects the English Google Account profile label. It stops if the label is unavailable. Close any remaining Zoey Chrome window before retrying.
 
+## Join a Google Meet
+
+Use a private test meeting where the host expects Zoey. Confirm the saved account has the name you want participants to see. Zoey uses that Google identity and does not rename it.
+
+```sh
+bun run meet:join
+```
+
+Paste a standard link such as `https://meet.google.com/abc-defg-hij` at the prompt. Zoey removes query parameters and fragments, verifies the saved account and opens the pre-join screen in Chrome. It uses simulated devices and checks both toggles before sending one request. Keep the browser controls untouched while it runs.
+
+- **Waiting for host approval** means Meet showed a lobby. Watch the Chrome window for later admission.
+- **Joined with microphone and camera off** means Zoey detected the in-call controls immediately.
+- Press **Ctrl+C** in the terminal to cancel or leave and close the recorder browser.
+
+Zoey expects English controls. If the room, account, or device state cannot be verified, it stops. If the result of a click is unclear, it closes the browser without retrying. Check with the host before running the command again.
+
 ## Development
 
 The bot lives in `apps/bot`. Bun manages workspace dependencies and Turborepo runs the checks below.
@@ -40,4 +56,4 @@ bun run test
 bun run build
 ```
 
-Automated tests run without a graphical desktop. Use `bun run browser:check` separately to verify the real browser launch.
+Run `bun run test:meet` after installing Chromium to test local, simulated Meet screens without a Google account. These tests run headlessly and separately from the cached unit tests. Use `bun run browser:check` separately to verify the real browser launch.

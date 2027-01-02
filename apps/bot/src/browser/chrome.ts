@@ -34,6 +34,8 @@ export async function openRecorder(profile: string, mode: "account" | "meeting" 
         // Meet sees simulated devices during pre-join, never the operator’s hardware.
         args: mode === "meeting" ? ["--use-fake-device-for-media-stream"] : [],
         chromiumSandbox: true,
+        handleSIGINT: mode !== "meeting",
+        handleSIGTERM: mode !== "meeting",
         // Reopen the dedicated profile with the same macOS credential store as native Chrome.
         ignoreDefaultArgs: ["--use-mock-keychain", "--password-store=basic"],
         headless: false,

@@ -15,6 +15,12 @@ export function meetControls(page: Page) {
         microphone: media("microphone"),
         camera: media("camera"),
         join: button(/^(?:ask to join|join now)$/i),
+        lobby: page
+            .getByText(
+                /please wait until a (?:meeting )?host|asking to join|you.ll join .* lets you in|waiting for (?:a |the )?host/i
+            )
+            .filter({ visible: true }),
+        leave: button(/^leave call(?:$|\s*\()/i),
         guest: guest.or(button(/^continue as guest$/i)).filter({ visible: true }),
         dismiss: page
             .getByRole("dialog")

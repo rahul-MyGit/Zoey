@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "bun:test";
 import { type Browser, chromium, type Page } from "playwright";
+import { enterMeeting, requestEntry } from "../src/call/entry";
 import { muteDevices, verifyMuted } from "../src/call/media";
 import { openPrejoin } from "../src/call/prejoin";
 
@@ -78,4 +79,56 @@ test("a device that switches back on blocks the final check", async () => {
         .getByLabel("Turn on camera")
         .evaluate((el) => el.setAttribute("aria-label", "Turn off camera"));
     await expect(verifyMuted(page)).rejects.toThrow("must both be off");
+});
+
+function room(action: string, result: string) {
+    return `${muted}
+        <button onclick="document.body.dataset.requests = Number(document.body.dataset.requests || 0) + 1;
+            document.querySelector('main').hidden = false">${action}</button>
+        <main hidden>${result}</main>`;
+}
+
+test("requests admission once and recognizes the lobby", async () => {
+    await fixture(room("Ask to join", "Please wait until a meeting host brings you into the call"));
+    expect(await requestEntry(page, link)).toBe("waiting");
+    expect(await page.locator("body").getAttribute("data-requests")).toBe("1");
+});
+
+test("direct entry requires a visible leave control", async () => {
+    await fixture(room("Join now", '<button aria-label="Leave call"></button>'));
+    expect(await requestEntry(page, link)).toBe("joined");
+    expect(await page.locator("body").getAttribute("data-requests")).toBe("1");
+});
+
+test("does not repeat an unconfirmed request", async () => {
+    await fixture(room("Join now", "Connecting"));
+    await expect(requestEntry(page, link, 250)).rejects.toThrow("No retry");
+    expect(await page.locator("body").getAttribute("data-requests")).toBe("1");
+});
+
+test("does not click after a room change", async () => {
+    await fixture(room("Join now", "Connecting"));
+    await page.evaluate(() => history.replaceState(null, "", "/aaa-bbbb-ccc"));
+    await expect(requestEntry(page, link)).rejects.toThrow("different room");
+    expect(await page.locator("body").getAttribute("data-requests")).toBeNull();
+});
+
+test("cancelling a verified run closes its browser context", async () => {
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    const controller = new AbortController();
+    const identity = { name: "Zoey Recorder", email: "bot@example.invalid" };
+    await context.route("**/*", (route) => {
+        const body =
+            route.request().url() === link
+                ? room("Ask to join", "Waiting for the host")
+                : '<button aria-label="Google Account: Zoey Recorder (bot@example.invalid)">Account</button>';
+        return route.fulfill({ contentType: "text/html", body });
+    });
+    const active = await context.newPage();
+    const running = enterMeeting(context, link, identity, controller.signal);
+    await active.locator('body[data-requests="1"]').waitFor({ timeout: 2500 });
+    controller.abort();
+    await running;
+    expect(active.isClosed()).toBe(true);
+    expect(context.pages()).toHaveLength(0);
 });
