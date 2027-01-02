@@ -17,18 +17,6 @@ export function parseAccountLabel(label: string): Identity | undefined {
     if (name && email) return { name, email };
 }
 
-async function readIdentity(page: Page) {
-    const badge = page.locator('[aria-label^="Google Account:" i]:visible').first();
-    const label = await badge.getAttribute("aria-label", { timeout: 12_000 }).catch(() => null);
-    const identity = label && parseAccountLabel(label);
-    if (new URL(page.url()).origin !== accountOrigin || !identity) {
-        throw new SessionError(
-            "Could not verify the Google account and display name. Run bun run session:login again."
-        );
-    }
-    return identity;
-}
-
 export async function confirmIdentity(page: Page, identity: Identity) {
     const confirmation = await page.context().newPage();
     await confirmation.setContent(`<!doctype html>
@@ -65,14 +53,30 @@ export async function confirmIdentity(page: Page, identity: Identity) {
     }
 }
 
-export async function verifySession(page: Page, expected?: Identity) {
-    await page.goto(`${accountOrigin}/?hl=en`, { waitUntil: "domcontentloaded" });
-    if (new URL(page.url()).origin !== accountOrigin) {
+export function verifyAccount(url: string, label: string | null, expected?: Identity) {
+    if (new URL(url).origin !== accountOrigin) {
         throw new SessionError("Session expired. Run bun run session:login.");
     }
-    const actual = await readIdentity(page);
+    const actual = label && parseAccountLabel(label);
+    if (!actual) {
+        throw new SessionError(
+            "Could not verify the Google account and display name. Run bun run session:login again."
+        );
+    }
     if (expected && (actual.email !== expected.email || actual.name !== expected.name)) {
         throw new SessionError("Recorder identity changed. Run bun run session:login.");
     }
     return actual;
+}
+
+export async function verifySession(page: Page, expected?: Identity) {
+    const accountUrl = new URL(accountOrigin);
+    accountUrl.searchParams.set("hl", "en");
+    await page.goto(accountUrl.href, { waitUntil: "domcontentloaded" });
+    const badge = page.locator('[aria-label^="Google Account:" i]:visible').first();
+    const label =
+        new URL(page.url()).origin === accountOrigin
+            ? await badge.getAttribute("aria-label", { timeout: 12_000 }).catch(() => null)
+            : null;
+    return verifyAccount(page.url(), label, expected);
 }
