@@ -31,6 +31,9 @@ export async function signIn(profile: string) {
 export async function openRecorder(profile: string) {
     return chromium.launchPersistentContext(profile, {
         channel: "chrome",
+        chromiumSandbox: true,
+        // Reopen the dedicated profile with the same macOS credential store as native Chrome.
+        ignoreDefaultArgs: ["--use-mock-keychain", "--password-store=basic"],
         headless: false,
         locale: "en-US"
     });

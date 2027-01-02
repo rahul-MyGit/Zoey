@@ -14,7 +14,12 @@ async function launchChromium() {
         );
     }
 
-    return chromium.launch({ headless: false, handleSIGINT: false, timeout: 15_000 });
+    return chromium.launch({
+        headless: false,
+        chromiumSandbox: true,
+        handleSIGINT: false,
+        timeout: 15_000
+    });
 }
 
 type CheckBrowser = {
